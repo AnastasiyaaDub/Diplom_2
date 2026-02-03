@@ -27,7 +27,4 @@ public class Config {
     //получение заказов конкретного пользователя GET
     public static final String USER_ORDERS = "/orders";
 
-    //обновление токена ???
-
-
 }
