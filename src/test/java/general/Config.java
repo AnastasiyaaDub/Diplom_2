@@ -18,6 +18,9 @@ public class Config {
     //удаление пользователя DELETE
     public static final String DELETE_USER = "/auth/user";
 
+    //получить ингредиенты GET
+    public static final String INGREDIENTS = "/ingredients";
+
     //создание заказа POST
     public static final String CREATING_AN_ORDER = "/orders";
 
