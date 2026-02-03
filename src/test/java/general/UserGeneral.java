@@ -44,12 +44,4 @@ public class UserGeneral {
                 .when()
                 .delete(Config.DELETE_USER);
     }
-
-    @Step("Получение данных пользователя")
-    public static Response getUserData(String accessToken) {
-        return given()
-                .header("Authorization", accessToken)
-                .when()
-                .get(Config.MODIFY_USER);
-    }
 }

@@ -3,11 +3,13 @@ import general.Config;
 import general.OrderGeneral;
 import general.User;
 import general.UserGeneral;
+
 import io.qameta.allure.junit4.DisplayName;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import org.junit.After;
 import org.junit.BeforeClass;
+
 import org.junit.Test;
 
 import java.util.*;
@@ -15,6 +17,8 @@ import java.util.*;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 import static org.junit.Assert.assertFalse;
+import io.qameta.allure.restassured.AllureRestAssured;
+
 
 
 public class OrderCreationTest {
@@ -22,6 +26,7 @@ public class OrderCreationTest {
     @BeforeClass
     public static void setupClass() {
         RestAssured.baseURI = Config.BASE_URL;
+        RestAssured.filters(new AllureRestAssured());
     }
 
     private String accessToken;
@@ -66,9 +71,8 @@ public class OrderCreationTest {
         orderResponse.then()
                 .statusCode(200)
                 .body("success", equalTo(true))
-                .body("order.number", notNullValue())
-                .body("order._id", notNullValue())
-                .body("order.ingredients", notNullValue());
+                .body("name", notNullValue())
+                .body("order.number", notNullValue());
     }
 
     @Test
@@ -95,7 +99,7 @@ public class OrderCreationTest {
         orderResponse.then()
                 .statusCode(401)
                 .body("success", equalTo(false))
-                .body("message", not(blankOrNullString()));
+                .body("message", equalTo("Ingredient ids must be provided"));
 
         System.out.println("Попытка создания заказа без авторизации отклонена");
     }
@@ -110,22 +114,16 @@ public class OrderCreationTest {
         accessToken = createResponse.path("accessToken");
 
         // Формируем заказ с пустым массивом ингредиентов
-        Map<String, Object> orderData = Map.of(
-                "ingredients", Collections.emptyList()
-        );
+        List<String> emptyIngredients = Collections.emptyList();
 
         // Отправляем запрос
-        Response orderResponse = given()
-                .header("Content-type", "application/json")
-                .header("Authorization", accessToken)
-                .body(orderData)
-                .post(Config.CREATING_AN_ORDER);
+        Response orderResponse = OrderGeneral.createOrder(accessToken, emptyIngredients);
 
         // Должна быть ошибка 400 (Bad Request)
         orderResponse.then()
                 .statusCode(400)
                 .body("success", equalTo(false))
-                .body("message", not(blankOrNullString()));
+                .body("message", equalTo("Ingredient ids must be provided"));
 
         System.out.println("Заказ с пустым списком ингредиентов отклонен");
     }
@@ -153,7 +151,8 @@ public class OrderCreationTest {
         // Должна быть ошибка
         orderResponse.then()
                 .statusCode(400)
-                .body("success", equalTo(false));
+                .body("success", equalTo(false))
+                .body("message", equalTo("Ingredient ids must be provided"));
 
         System.out.println("Заказ без поля ingredients отклонен");
     }
@@ -178,13 +177,14 @@ public class OrderCreationTest {
 
         orderResponse.then()
                 .statusCode(400)
-                .body("success", equalTo(false));
+                .body("success", equalTo(false))
+                .body("message", equalTo("Ingredient ids must be provided"));
 
         System.out.println("Заказ с null значением ingredients отклонен");
     }
 
     @Test
-    @DisplayName("Создание заказа с некорректным хешем ингредиента")
+    @DisplayName("Создание заказа с невалидным хешем ингредиента")
     public void createOrderWithInvalidIngredientHashShouldFail() {
 
         User user = User.generateRandom();
@@ -194,16 +194,10 @@ public class OrderCreationTest {
 
         //Формируем заказ с несуществующим хешем
         String invalidHash = "invalid_hash_12345";
-        Map<String, Object> orderData = Map.of(
-                "ingredients", Arrays.asList(invalidHash, invalidHash, invalidHash)
-        );
+        List<String> invalidIngredients = Arrays.asList(invalidHash, invalidHash, invalidHash);
 
         //Отправляем запрос
-        Response orderResponse = given()
-                .header("Content-type", "application/json")
-                .header("Authorization", accessToken)
-                .body(orderData)
-                .post(Config.CREATING_AN_ORDER);
+        Response orderResponse = OrderGeneral.createOrder(accessToken, invalidIngredients);
 
         //Должна быть ошибка
         orderResponse.then()

@@ -2,14 +2,15 @@ import general.Config;
 import general.User;
 import general.UserGeneral;
 import io.qameta.allure.junit4.DisplayName;
+import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
+import org.hamcrest.Matchers;
 import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import static io.restassured.RestAssured.given;
-import static org.hamcrest.CoreMatchers.notNullValue;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.core.IsEqual.equalTo;
 
 public class UserRegistrationTest {
@@ -19,18 +20,14 @@ public class UserRegistrationTest {
     @BeforeClass
     public static void setUp() {
         RestAssured.baseURI = Config.BASE_URL;
+        RestAssured.filters(new AllureRestAssured());
     }
 
 
     @After
     public void tearDown() {
         if (accessToken != null) {
-            given()
-                    .header("Authorization", accessToken)
-                    .when()
-                    .delete(Config.DELETE_USER)
-                    .then()
-                    .statusCode(202);
+            UserGeneral.deleteUser(accessToken);
         }
     }
 
@@ -45,7 +42,9 @@ public class UserRegistrationTest {
         response.then()
                 .body("success", equalTo(true))
                 .body("user.email", equalTo(uniqueUser.getEmail()))
-                .body("user.name", equalTo(uniqueUser.getName()));
+                .body("user.name", equalTo(uniqueUser.getName()))
+                .body("accessToken", notNullValue())
+                .body("refreshToken", notNullValue());
 
         accessToken = response.path("accessToken");
         System.out.println("Создан пользователь: " + uniqueUser.getEmail());
@@ -59,7 +58,8 @@ public class UserRegistrationTest {
         UserGeneral.createUser(invalidUser)
                 .then()
                 .statusCode(403)
-                .body("success", equalTo(false));
+                .body("success", equalTo(false))
+                .body("message", Matchers.equalTo("Email, password and name are required fields"));
     }
 
     @Test
@@ -70,7 +70,8 @@ public class UserRegistrationTest {
         UserGeneral.createUser(invalidUser)
                 .then()
                 .statusCode(403)
-                .body("success", equalTo(false));
+                .body("success", equalTo(false))
+                .body("message", Matchers.equalTo("Email, password and name are required fields"));
     }
 
     @Test
@@ -81,7 +82,8 @@ public class UserRegistrationTest {
         UserGeneral.createUser(invalidUser)
                 .then()
                 .statusCode(403)
-                .body("success", equalTo(false));
+                .body("success", equalTo(false))
+                .body("message", Matchers.equalTo("Email, password and name are required fields"));
     }
 
     @Test
@@ -98,7 +100,7 @@ public class UserRegistrationTest {
         secondResponse.then()
                 .statusCode(403)
                 .body("success", equalTo(false))
-                .body("message", notNullValue());
+                .body("message", Matchers.equalTo("User already exists"));
     }
 }
 

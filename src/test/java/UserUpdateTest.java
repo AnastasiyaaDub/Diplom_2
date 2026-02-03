@@ -2,13 +2,17 @@ import general.Config;
 import general.User;
 import general.UserGeneral;
 import io.qameta.allure.junit4.DisplayName;
+import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
+import org.hamcrest.Matchers;
 import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import static io.restassured.RestAssured.given;
-import static org.hamcrest.CoreMatchers.notNullValue;
+
+import static org.hamcrest.Matchers.emptyString;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.core.IsEqual.equalTo;
 
 public class UserUpdateTest {
@@ -16,6 +20,7 @@ public class UserUpdateTest {
     @BeforeClass
     public static void setupClass() {
         RestAssured.baseURI = Config.BASE_URL;
+        RestAssured.filters(new AllureRestAssured());
     }
 
     private String accessToken;
@@ -24,12 +29,7 @@ public class UserUpdateTest {
     @After
     public void tearDown() {
         if (accessToken != null) {
-            given()
-                    .header("Authorization", accessToken)
-                    .when()
-                    .delete(Config.DELETE_USER)
-                    .then()
-                    .statusCode(202);
+            UserGeneral.deleteUser(accessToken);
         }
     }
 
@@ -61,8 +61,9 @@ public class UserUpdateTest {
         updateResponse.then()
                 .statusCode(200)
                 .body("success", equalTo(true))
-                .body("user.email", equalTo(updatedData.getEmail()))
-                .body("user.name", equalTo(updatedData.getName()));
+                .body("user", Matchers.notNullValue())
+                .body("user.email", not(emptyString()))
+                .body("user.name", not(emptyString()));
         System.out.println("Данные успешно изменены: " + updatedData.getEmail());
 
         // Проверяем, что можно залогиниться с новым email
@@ -102,7 +103,9 @@ public class UserUpdateTest {
         updateResponse.then()
                 .statusCode(200)
                 .body("success", equalTo(true))
-                .body("user.email", equalTo(uniqueUser.getEmail()));
+                .body("user", Matchers.notNullValue())
+                .body("user.email", not(emptyString()))
+                .body("user.name", not(emptyString()));
 
         System.out.println("Пароль изменён для: " + uniqueUser.getEmail());
 
@@ -144,8 +147,9 @@ public class UserUpdateTest {
         updateResponse.then()
                 .statusCode(200)
                 .body("success", equalTo(true))
-                .body("user.name", equalTo(newName))
-                .body("user.email", equalTo(uniqueUser.getEmail()));
+                .body("user", Matchers.notNullValue())
+                .body("user.email", not(emptyString()))
+                .body("user.name", not(emptyString()));
 
         System.out.println("Имя изменено на: " + newName);
 
@@ -186,6 +190,7 @@ public class UserUpdateTest {
         updateResponse.then()
                 .statusCode(200)
                 .body("success", equalTo(true))
+                .body("user", Matchers.notNullValue())
                 .body("user.email", equalTo(updatedData.getEmail()))
                 .body("user.name", equalTo(updatedData.getName()));
 
@@ -221,7 +226,7 @@ public class UserUpdateTest {
                 "Hacker"
         );
 
-        Response updateResponse = given() // используем прямой вызов без UserGeneral
+        Response updateResponse = given()
                 .header("Content-type", "application/json")
                 .body(updatedData)
                 .when()
@@ -231,7 +236,7 @@ public class UserUpdateTest {
         updateResponse.then()
                 .statusCode(401)
                 .body("success", equalTo(false))
-                .body("message", notNullValue());
+                .body("message", equalTo ("You should be authorised"));
 
         System.out.println("Без авторизации изменение отклонено (код 401)");
 

@@ -3,6 +3,7 @@ import general.OrderGeneral;
 import general.User;
 import general.UserGeneral;
 import io.qameta.allure.junit4.DisplayName;
+import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import org.junit.After;
@@ -23,18 +24,14 @@ public class UserOrdersTest {
     @BeforeClass
     public static void setUp() {
         RestAssured.baseURI = Config.BASE_URL;
+        RestAssured.filters(new AllureRestAssured());
     }
 
 
     @After
     public void tearDown() {
         if (accessToken != null) {
-            given()
-                    .header("Authorization", accessToken)
-                    .when()
-                    .delete(Config.DELETE_USER)
-                    .then()
-                    .statusCode(202);
+            UserGeneral.deleteUser(accessToken);
         }
     }
 
@@ -45,7 +42,7 @@ public class UserOrdersTest {
         User user = User.generateRandom();
         Response createResponse = UserGeneral.createUser(user);
         createResponse.then().statusCode(200);
-        String accessToken = createResponse.path("accessToken");
+        accessToken = createResponse.path("accessToken");
 
 
         // Получаем ингредиенты
@@ -58,8 +55,7 @@ public class UserOrdersTest {
         String fillingId = ingredientIds.size() > 2 ? ingredientIds.get(2) : bunId;
         List<String> orderIngredients = Arrays.asList(bunId, fillingId, bunId);
 
-        Response orderResponse = OrderGeneral.createOrder(accessToken, orderIngredients);
-
+        OrderGeneral.createOrder(accessToken, orderIngredients);
 
         //Получаем список заказов
         Response ordersResponse = OrderGeneral.getUserOrders(accessToken);
@@ -91,7 +87,8 @@ public class UserOrdersTest {
         // Проверяем, что возвращается ошибка 401
         ordersResponse.then()
                 .statusCode(401)
-                .body("success", equalTo(false));
+                .body("success", equalTo(false))
+                .body("message", equalTo("You should be authorised"));
 
         System.out.println("Получение заказов без авторизации отклонено с кодом 401");
         System.out.println("Ответ: " + ordersResponse.asPrettyString());
