@@ -1,13 +1,6 @@
-import general.Config;
-import general.OrderGeneral;
-import general.User;
-import general.UserGeneral;
+import general.*;
 import io.qameta.allure.junit4.DisplayName;
-import io.qameta.allure.restassured.AllureRestAssured;
-import io.restassured.RestAssured;
 import io.restassured.response.Response;
-import org.junit.After;
-import org.junit.BeforeClass;
 import org.junit.Test;
 import java.util.Arrays;
 import java.util.List;
@@ -17,36 +10,20 @@ import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 
 
-public class UserOrdersTest {
-
-    private String accessToken;
-
-    @BeforeClass
-    public static void setUp() {
-        RestAssured.baseURI = Config.BASE_URL;
-        RestAssured.filters(new AllureRestAssured());
-    }
-
-
-    @After
-    public void tearDown() {
-        if (accessToken != null) {
-            UserGeneral.deleteUser(accessToken);
-        }
-    }
+public class UserOrdersTest extends TestBase {
 
     @Test
     @DisplayName("Получение заказов авторизованного пользователя")
     public void getOrdersForAuthorizedUser() {
 
         User user = User.generateRandom();
-        Response createResponse = UserGeneral.createUser(user);
+        Response createResponse = UserGeneral.createUser(user, requestSpec);
         createResponse.then().statusCode(200);
         accessToken = createResponse.path("accessToken");
 
 
         // Получаем ингредиенты
-        Response ingredientsResponse = OrderGeneral.getIngredients();
+        Response ingredientsResponse = OrderGeneral.getIngredients(requestSpec);
         ingredientsResponse.then().statusCode(200);
         List<String> ingredientIds = ingredientsResponse.jsonPath().getList("data._id");
 
@@ -55,7 +32,7 @@ public class UserOrdersTest {
         String fillingId = ingredientIds.size() > 2 ? ingredientIds.get(2) : bunId;
         List<String> orderIngredients = Arrays.asList(bunId, fillingId, bunId);
 
-        OrderGeneral.createOrder(accessToken, orderIngredients);
+        OrderGeneral.createOrder(accessToken, orderIngredients, requestSpec);
 
         //Получаем список заказов
         Response ordersResponse = OrderGeneral.getUserOrders(accessToken);

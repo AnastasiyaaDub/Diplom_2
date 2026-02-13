@@ -2,6 +2,7 @@ package general;
 
 import io.qameta.allure.Step;
 import io.restassured.response.Response;
+import io.restassured.specification.RequestSpecification;
 
 
 import static io.restassured.RestAssured.given;
@@ -9,7 +10,7 @@ import static io.restassured.RestAssured.given;
 public class UserGeneral {
 
     @Step("Регистрация нового пользователя")
-    public static Response createUser(User user) {
+    public static Response createUser(User user, RequestSpecification requestSpec) {
         return given()
                 .header("Content-type", "application/json")
                 .body(user)
@@ -18,7 +19,7 @@ public class UserGeneral {
     }
 
     @Step("Логин пользователя")
-    public static Response login(User user) {
+    public static Response login(User user, RequestSpecification requestSpec) {
         return given()
                 .header("Content-type", "application/json")
                 .body(user)
@@ -28,7 +29,7 @@ public class UserGeneral {
 
 
     @Step("Изменение данных пользователя")
-    public static Response updateUser(String accessToken, User updatedData) {
+    public static Response updateUser(String accessToken, User updatedData, RequestSpecification requestSpec) {
         return given()
                 .header("Content-type", "application/json")
                 .header("Authorization", accessToken)
@@ -38,8 +39,9 @@ public class UserGeneral {
     }
 
     @Step("Удаление пользователя")
-    public static Response deleteUser(String accessToken) {
-        return given()
+    public static Response deleteUser(String accessToken, RequestSpecification spec) {
+
+        return given(spec)
                 .header("Authorization", accessToken)
                 .when()
                 .delete(Config.DELETE_USER);

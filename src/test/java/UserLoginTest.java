@@ -1,45 +1,26 @@
-import general.Config;
+import general.TestBase;
 import general.User;
 import general.UserGeneral;
 import io.qameta.allure.junit4.DisplayName;
-import io.qameta.allure.restassured.AllureRestAssured;
-import io.restassured.RestAssured;
 import io.restassured.response.Response;
-import org.junit.After;
-import org.junit.BeforeClass;
 import org.junit.Test;
 import static org.hamcrest.Matchers.*;
 
-public class UserLoginTest {
-
-    @BeforeClass
-    public static void setupClass() {
-        RestAssured.baseURI = Config.BASE_URL;
-        RestAssured.filters(new AllureRestAssured());
-    }
-
-    private String accessToken;
-
-    @After
-    public void tearDown() {
-        if (accessToken != null) {
-            UserGeneral.deleteUser(accessToken);
-        }
-    }
+public class UserLoginTest extends TestBase {
 
     @Test
     @DisplayName("Логин под существующим пользователем")
     public void loginWithValidCredentialsSuccess() {
         //Создаём пользователя
         User user = User.generateRandom();
-        Response registerResponse = UserGeneral.createUser(user);
+        Response registerResponse = UserGeneral.createUser(user, requestSpec);
         registerResponse.then().statusCode(200);
 
         // Сохраняем токен для удаления
         accessToken = registerResponse.path("accessToken");
 
         //Логинимся под ним
-        Response loginResponse = UserGeneral.login(user);
+        Response loginResponse = UserGeneral.login(user, requestSpec);
 
         //Проверяем успешный логин
         loginResponse.then()
@@ -57,7 +38,7 @@ public class UserLoginTest {
     public void loginWithWrongEmailFails() {
         //Создаём пользователя
         User realUser = User.generateRandom();
-        Response registerResponse = UserGeneral.createUser(realUser);
+        Response registerResponse = UserGeneral.createUser(realUser, requestSpec);
         registerResponse.then().statusCode(200);
 
         accessToken = registerResponse.path("accessToken");
@@ -69,7 +50,7 @@ public class UserLoginTest {
                 ""
         );
 
-        Response loginResponse = UserGeneral.login(wrongEmailUser);
+        Response loginResponse = UserGeneral.login(wrongEmailUser, requestSpec);
 
         //Проверяем ошибку
         loginResponse.then()
@@ -83,7 +64,7 @@ public class UserLoginTest {
     public void loginWithWrongPasswordFails() {
         // Создаём пользователя
         User realUser = User.generateRandom();
-        Response registerResponse = UserGeneral.createUser(realUser);
+        Response registerResponse = UserGeneral.createUser(realUser, requestSpec);
         registerResponse.then().statusCode(200);
 
         accessToken = registerResponse.path("accessToken");
@@ -95,7 +76,7 @@ public class UserLoginTest {
                 ""
         );
 
-        Response loginResponse = UserGeneral.login(wrongPasswordUser);
+        Response loginResponse = UserGeneral.login(wrongPasswordUser, requestSpec);
 
         //Проверяем ошибку
         loginResponse.then()

@@ -1,43 +1,22 @@
-import general.Config;
+import general.TestBase;
 import general.User;
 import general.UserGeneral;
 import io.qameta.allure.junit4.DisplayName;
-import io.qameta.allure.restassured.AllureRestAssured;
-import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import org.hamcrest.Matchers;
-import org.junit.After;
-import org.junit.BeforeClass;
 import org.junit.Test;
 
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.core.IsEqual.equalTo;
 
-public class UserRegistrationTest {
-
-    private String accessToken;
-
-    @BeforeClass
-    public static void setUp() {
-        RestAssured.baseURI = Config.BASE_URL;
-        RestAssured.filters(new AllureRestAssured());
-    }
-
-
-    @After
-    public void tearDown() {
-        if (accessToken != null) {
-            UserGeneral.deleteUser(accessToken);
-        }
-    }
-
+public class UserRegistrationTest extends TestBase {
 
     @Test
     @DisplayName("Создание уникального пользователя")
     public void createUniqueUserSuccess() {
 
         User uniqueUser = User.generateRandom();
-        Response response = UserGeneral.createUser(uniqueUser);
+        Response response = UserGeneral.createUser(uniqueUser, requestSpec);
 
         response.then()
                 .body("success", equalTo(true))
@@ -55,7 +34,7 @@ public class UserRegistrationTest {
     public void createUserWithoutEmail() {
         User invalidUser = new User("", "password123", "Test User");
 
-        UserGeneral.createUser(invalidUser)
+        UserGeneral.createUser(invalidUser, requestSpec)
                 .then()
                 .statusCode(403)
                 .body("success", equalTo(false))
@@ -67,7 +46,7 @@ public class UserRegistrationTest {
     public void createUserWithoutPassword() {
         User invalidUser = new User("test@example.com", "", "Test User");
 
-        UserGeneral.createUser(invalidUser)
+        UserGeneral.createUser(invalidUser, requestSpec)
                 .then()
                 .statusCode(403)
                 .body("success", equalTo(false))
@@ -79,7 +58,7 @@ public class UserRegistrationTest {
     public void createUserWithoutName() {
         User invalidUser = new User("test@example.com", "password123", "");
 
-        UserGeneral.createUser(invalidUser)
+        UserGeneral.createUser(invalidUser, requestSpec)
                 .then()
                 .statusCode(403)
                 .body("success", equalTo(false))
@@ -91,11 +70,11 @@ public class UserRegistrationTest {
     public void createExistingUserFails() {
         // 1. Создаём пользователя
         User existingUser = User.generateRandom();
-        Response firstResponse = UserGeneral.createUser(existingUser);
+        Response firstResponse = UserGeneral.createUser(existingUser, requestSpec);
         firstResponse.then().statusCode(200);
 
         // 2. Пытаемся создать такого же
-        Response secondResponse = UserGeneral.createUser(existingUser);
+        Response secondResponse = UserGeneral.createUser(existingUser, requestSpec);
 
         secondResponse.then()
                 .statusCode(403)

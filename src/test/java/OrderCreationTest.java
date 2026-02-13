@@ -1,14 +1,7 @@
-import general.Config;
-
-import general.OrderGeneral;
-import general.User;
-import general.UserGeneral;
+import general.*;
 
 import io.qameta.allure.junit4.DisplayName;
-import io.restassured.RestAssured;
 import io.restassured.response.Response;
-import org.junit.After;
-import org.junit.BeforeClass;
 
 import org.junit.Test;
 
@@ -17,30 +10,13 @@ import java.util.*;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 import static org.junit.Assert.assertFalse;
-import io.qameta.allure.restassured.AllureRestAssured;
 
 
+public class OrderCreationTest extends TestBase {
 
-public class OrderCreationTest {
-
-    @BeforeClass
-    public static void setupClass() {
-        RestAssured.baseURI = Config.BASE_URL;
-        RestAssured.filters(new AllureRestAssured());
-    }
-
-    private String accessToken;
-
-
-    @After
-    public void tearDown() {
-        if (accessToken != null) {
-            UserGeneral.deleteUser(accessToken);
-        }
-    }
 
     private List<String> getRealIngredientIds() {
-        Response response = OrderGeneral.getIngredients();
+        Response response = OrderGeneral.getIngredients(requestSpec);
         response.then().statusCode(200);
         return response.jsonPath().getList("data._id");
     }
@@ -50,7 +26,8 @@ public class OrderCreationTest {
     public void createOrderWithAuthAndIngredientsSuccess() {
 
         User user = User.generateRandom();
-        Response createResponse = UserGeneral.createUser(user);
+
+        Response createResponse = UserGeneral.createUser(user, requestSpec);
         createResponse.then().statusCode(200);
         accessToken = createResponse.path("accessToken");
 
@@ -66,7 +43,7 @@ public class OrderCreationTest {
         );
 
         // Создаём заказ
-        Response orderResponse = OrderGeneral.createOrder(accessToken, orderIngredients);
+        Response orderResponse = OrderGeneral.createOrder(accessToken, orderIngredients, requestSpec);
 
         orderResponse.then()
                 .statusCode(200)
@@ -109,7 +86,7 @@ public class OrderCreationTest {
     public void createOrderWithEmptyIngredientsShouldFail() {
 
         User user = User.generateRandom();
-        Response createResponse = UserGeneral.createUser(user);
+        Response createResponse = UserGeneral.createUser(user, requestSpec);
         createResponse.then().statusCode(200);
         accessToken = createResponse.path("accessToken");
 
@@ -117,7 +94,7 @@ public class OrderCreationTest {
         List<String> emptyIngredients = Collections.emptyList();
 
         // Отправляем запрос
-        Response orderResponse = OrderGeneral.createOrder(accessToken, emptyIngredients);
+        Response orderResponse = OrderGeneral.createOrder(accessToken, emptyIngredients, requestSpec);
 
         // Должна быть ошибка 400 (Bad Request)
         orderResponse.then()
@@ -133,7 +110,7 @@ public class OrderCreationTest {
     public void createOrderWithoutIngredientsFieldShouldFail() {
 
         User user = User.generateRandom();
-        Response createResponse = UserGeneral.createUser(user);
+        Response createResponse = UserGeneral.createUser(user, requestSpec);
         createResponse.then().statusCode(200);
         accessToken = createResponse.path("accessToken");
 
@@ -161,7 +138,7 @@ public class OrderCreationTest {
     @DisplayName("Создание заказа с null значением ingredients")
     public void createOrderWithNullIngredientsShouldFail() {
         User user = User.generateRandom();
-        Response createResponse = UserGeneral.createUser(user);
+        Response createResponse = UserGeneral.createUser(user, requestSpec);
         createResponse.then().statusCode(200);
         String accessToken = createResponse.path("accessToken");
 
@@ -188,7 +165,7 @@ public class OrderCreationTest {
     public void createOrderWithInvalidIngredientHashShouldFail() {
 
         User user = User.generateRandom();
-        Response createResponse = UserGeneral.createUser(user);
+        Response createResponse = UserGeneral.createUser(user, requestSpec);
         createResponse.then().statusCode(200);
         accessToken = createResponse.path("accessToken");
 
@@ -197,7 +174,7 @@ public class OrderCreationTest {
         List<String> invalidIngredients = Arrays.asList(invalidHash, invalidHash, invalidHash);
 
         //Отправляем запрос
-        Response orderResponse = OrderGeneral.createOrder(accessToken, invalidIngredients);
+        Response orderResponse = OrderGeneral.createOrder(accessToken, invalidIngredients, requestSpec);
 
         //Должна быть ошибка
         orderResponse.then()
