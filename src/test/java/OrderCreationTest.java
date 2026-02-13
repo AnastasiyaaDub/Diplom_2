@@ -7,6 +7,7 @@ import org.junit.Test;
 
 import java.util.*;
 
+import static general.UserGeneral.createUser;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 import static org.junit.Assert.assertFalse;
@@ -27,7 +28,7 @@ public class OrderCreationTest extends TestBase {
 
         User user = User.generateRandom();
 
-        Response createResponse = UserGeneral.createUser(user, requestSpec);
+        Response createResponse = createUser(user, requestSpec);
         createResponse.then().statusCode(200);
         accessToken = createResponse.path("accessToken");
 
@@ -86,7 +87,7 @@ public class OrderCreationTest extends TestBase {
     public void createOrderWithEmptyIngredientsShouldFail() {
 
         User user = User.generateRandom();
-        Response createResponse = UserGeneral.createUser(user, requestSpec);
+        Response createResponse = createUser(user, requestSpec);
         createResponse.then().statusCode(200);
         accessToken = createResponse.path("accessToken");
 
@@ -110,7 +111,7 @@ public class OrderCreationTest extends TestBase {
     public void createOrderWithoutIngredientsFieldShouldFail() {
 
         User user = User.generateRandom();
-        Response createResponse = UserGeneral.createUser(user, requestSpec);
+        Response createResponse = createUser(user, requestSpec);
         createResponse.then().statusCode(200);
         accessToken = createResponse.path("accessToken");
 
@@ -138,7 +139,7 @@ public class OrderCreationTest extends TestBase {
     @DisplayName("Создание заказа с null значением ingredients")
     public void createOrderWithNullIngredientsShouldFail() {
         User user = User.generateRandom();
-        Response createResponse = UserGeneral.createUser(user, requestSpec);
+        Response createResponse = createUser(user, requestSpec);
         createResponse.then().statusCode(200);
         String accessToken = createResponse.path("accessToken");
 
@@ -165,7 +166,7 @@ public class OrderCreationTest extends TestBase {
     public void createOrderWithInvalidIngredientHashShouldFail() {
 
         User user = User.generateRandom();
-        Response createResponse = UserGeneral.createUser(user, requestSpec);
+        Response createResponse = createUser(user, requestSpec);
         createResponse.then().statusCode(200);
         accessToken = createResponse.path("accessToken");
 

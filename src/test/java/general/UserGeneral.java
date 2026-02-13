@@ -10,8 +10,8 @@ import static io.restassured.RestAssured.given;
 public class UserGeneral {
 
     @Step("Регистрация нового пользователя")
-    public static Response createUser(User user, RequestSpecification requestSpec) {
-        return given()
+    public static Response createUser(User user, RequestSpecification spec) {
+        return given(spec)
                 .header("Content-type", "application/json")
                 .body(user)
                 .when()
@@ -19,8 +19,8 @@ public class UserGeneral {
     }
 
     @Step("Логин пользователя")
-    public static Response login(User user, RequestSpecification requestSpec) {
-        return given()
+    public static Response login(User user, RequestSpecification spec) {
+        return given(spec)
                 .header("Content-type", "application/json")
                 .body(user)
                 .when()
@@ -29,8 +29,8 @@ public class UserGeneral {
 
 
     @Step("Изменение данных пользователя")
-    public static Response updateUser(String accessToken, User updatedData, RequestSpecification requestSpec) {
-        return given()
+    public static Response updateUser(String accessToken, User updatedData, RequestSpecification spec) {
+        return given(spec)
                 .header("Content-type", "application/json")
                 .header("Authorization", accessToken)
                 .body(updatedData)
@@ -43,7 +43,6 @@ public class UserGeneral {
 
         return given(spec)
                 .header("Authorization", accessToken)
-                .when()
                 .delete(Config.DELETE_USER);
     }
 }

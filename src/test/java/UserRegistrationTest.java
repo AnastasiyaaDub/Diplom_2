@@ -73,6 +73,7 @@ public class UserRegistrationTest extends TestBase {
         Response firstResponse = UserGeneral.createUser(existingUser, requestSpec);
         firstResponse.then().statusCode(200);
 
+        accessToken = firstResponse.path("accessToken");
         // 2. Пытаемся создать такого же
         Response secondResponse = UserGeneral.createUser(existingUser, requestSpec);
 

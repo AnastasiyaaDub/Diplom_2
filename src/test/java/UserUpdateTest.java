@@ -18,7 +18,7 @@ public class UserUpdateTest extends TestBase {
 
     @Before
     public void setUpUser() {
-        User uniqueUser = User.generateRandom();
+        uniqueUser = User.generateRandom();
         Response createResponse = UserGeneral.createUser(uniqueUser, requestSpec);
         createResponse.then()
                 .statusCode(200)

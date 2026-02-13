@@ -30,8 +30,8 @@ public class OrderGeneral {
     }
 
     @Step("Получение заказов пользователя")
-    public static Response getUserOrders(String accessToken) {
-        return given()
+    public static Response getUserOrders(String accessToken, RequestSpecification spec) {
+        return given(spec)
                 .header("Authorization", accessToken)
                 .when()
                 .get(Config.USER_ORDERS);

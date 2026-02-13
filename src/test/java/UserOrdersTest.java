@@ -35,7 +35,7 @@ public class UserOrdersTest extends TestBase {
         OrderGeneral.createOrder(accessToken, orderIngredients, requestSpec);
 
         //Получаем список заказов
-        Response ordersResponse = OrderGeneral.getUserOrders(accessToken);
+        Response ordersResponse = OrderGeneral.getUserOrders(accessToken,requestSpec);
 
         //Проверяем структуру ответа
         ordersResponse.then()
